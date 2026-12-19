@@ -5,6 +5,7 @@ Scrapes recipe pages and inserts into recipes.db.
 """
 import sqlite3
 import json
+import re
 import time
 from hermes_tools import web_extract
 
