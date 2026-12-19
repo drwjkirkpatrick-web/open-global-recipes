@@ -1,6 +1,13 @@
 # Open Global Recipes
 
-A free, open-source recipe database for global cuisine — 75,000+ recipes from 137 countries, with optional Blood Type Diet (BTD) scoring and daily PDF curation.
+[![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+![recipes](https://img.shields.io/badge/recipes-2%2C828%2C602-1565c0)
+![countries](https://img.shields.io/badge/countries-137%20of%20200-2f86d6)
+![sources](https://img.shields.io/badge/sources-17%20recipe%20sources-2f86d6)
+![food.com ratings](https://img.shields.io/badge/food.com%20ratings-489%2C698%20rated-7fb4e3)
+![BTD](https://img.shields.io/badge/BTD%20scores-301%2C281-7fb4e3)
+
+A free, open-source recipe database for global cuisine — **2,828,602 recipes** across **137 of 200 countries**, with food.com ratings (489,698 rated), optional Blood Type Diet (BTD) scoring, and daily PDF curation.
 
 **Live on:** https://github.com/drwjkirkpatrick-web/open-global-recipes
 
@@ -8,13 +15,14 @@ A free, open-source recipe database for global cuisine — 75,000+ recipes from 
 
 ## What This Is
 
-- **75,321 recipes** from open sources (MIT, CC BY-SA, and other permissive licenses)
-- **137 countries** represented — from Afghanistan to Zambia
+- **2,828,602 recipes** from 17 recipe sources — 75,321 curated open-source originals plus 2,753,281 from the December 2026 Kaggle bulk import (RecipeNLG, Food.com, over-2M, Epicurious, …)
+- **489,698 rated recipes** — food.com ratings (avg 4.63) + review counts, backfilled from the irkaal/foodcom-recipes-and-reviews dataset
+- **137 of 200 countries** represented — from Afghanistan to Zambia
 - **SQLite-based** — zero-dependency, runs anywhere Python 3 runs
 - **Optional BTD add-on** — score any recipe for ABO blood type compatibility (beneficial / neutral / avoid)
 - **Daily PDF generator** — cron-ready script to deliver a curated trio of recipes via Telegram, Discord, email, or local directory
 
-**Not included in Git:** The actual `recipes.db` (276 MB) — see "Get the Database" below.
+**Not included in Git:** The actual `recipes.db` (~3.5 GB) — see "Get the Database" below.
 
 ---
 
@@ -64,22 +72,23 @@ cd open-global-recipes
 
 ### 2. Get the Database
 
-The database is too large for Git. Download the latest dump:
+The full database (~3.5 GB, 2.8M recipes) is too large for Git and no dump release has been published yet. Two ways to get it:
 
 ```bash
-# Option A: compressed SQL dump (~36 MB)
-curl -L -o recipes.sql.gz https://github.com/drwjkirkpatrick-web/open-global-recipes/releases/download/v1.0.0/recipes.sql.gz
-zcat recipes.sql.gz | sqlite3 recipes.db
+# Option A: rebuild from sources — clone the companion working repo and
+# follow its "Kaggle Datasets — Acquisition & Import" steps
+git clone https://github.com/drwjkirkpatrick-web/global-recipe-db.git
+#   import_kaggle.py adapters: recipenlg, foodcom, over2m, epicurious, …
+#   scripts/backfill_ratings.py adds food.com ratings at the end
 
-# Option B: raw DB (if you have space)
-curl -L -o recipes.db https://github.com/drwjkirkpatrick-web/open-global-recipes/releases/download/v1.0.0/recipes.db
+# Option B: request a copy — open an issue on either repo
 ```
 
 ### 3. Verify
 
 ```bash
 sqlite3 recipes.db "SELECT COUNT(*) FROM recipes;"
-# → 75321
+# → 2828602
 
 sqlite3 recipes.db "SELECT name FROM countries WHERE id IN (SELECT country_id FROM recipes GROUP BY country_id) ORDER BY name LIMIT 10;"
 # → Afghanistan, Algeria, Argentina, Australia, Austria, Bahamas, Bangladesh, Belarus, Belgium, Benin
@@ -215,13 +224,23 @@ See `docs/DAILY_CURATION.md` for Telegram/Discord delivery, flag maps, and custo
 
 | Source | License | Recipes | Notes |
 |--------|---------|---------|-------|
-| dpapathanasiou/recipes | MIT | ~73,284 | Scraped Allrecipes/Epicurious. Keyword-inferred country. |
+| RecipeNLG (Kaggle) | Research use (derived from Food.com) | 2,231,142 | Kaggle bulk import, Dec 2026. Source links per recipe. |
+| Food.com Recipes (Kaggle) | Public / scraped (Food.com) | 231,623 | Tags + nutrition. |
+| Recipe Dataset over 2M (Kaggle) | Unknown | 201,953 | 2.03M source rows deduped against RecipeNLG URLs. |
+| dpapathanasiou/recipes | MIT | 73,284 | Scraped Allrecipes/Epicurious. Keyword-inferred country. |
+| Recipe Ingredients Dataset (Kaggle) | Unknown | 39,774 | Cuisine-labeled; ingredients only. |
+| Epicurious Recipes w/ Ratings (Kaggle) | Unknown | 20,109 | Rating + nutrition. |
+| Indonesian Food Recipes (Kaggle) | Unknown | 14,992 | Indonesian-language, by protein category. |
+| Food Ingredients & Recipes w/Images (Kaggle) | Unknown | 13,495 | NYT Cooking style with instructions. |
+| German Recipes Dataset (Kaggle) | Unknown | 193 | German-language (chefkoch). |
+| Food.com Ratings — irkaal (Kaggle) | CC0-1.0 | 0 new recipes — 489,698 ratings backfilled | Adds `rating` + `rating_count` onto existing food.com recipes. |
 | world-wide-dishes | Unknown / CC | 750 | Explicit country fields. Heavy African coverage. |
+| blood-type-diet | — | 674 | Internal BTD recipes (separate project). |
 | TheMealDB | CC BY-SA-like | 472 | Area-tagged; ~30 areas have data. |
 | Wikibooks Cookbook | CC BY-SA | 83 | Manual scrape. Structured but thin. |
-| Hawaii Nutrition Center | None / fair use | 8 | Filtered to actual "Recipes" type only. |
+| Scraped web sources | Fair use | 29 | Assorted gap-fills. |
 | INLUS / Food.com | Fair use | 20 | Iceland gap-fill. |
-| blood-type-diet | — | 674 | Internal BTD recipes (separate project). |
+| Hawaii Nutrition Center | None / fair use | 8 | Filtered to actual "Recipes" type only. |
 | photo_import | — | 1 | OCR pipeline test. |
 
 **All data is for personal use only.** Do not redistribute recipe text commercially.
@@ -252,12 +271,14 @@ See `docs/CONTRIBUTING.md` for the full workflow.
 
 ## Roadmap
 
-- [ ] Kaggle Food.com import (180K+ recipes, requires API key)
+- [x] Kaggle bulk import — 2,753,281 recipes across 8 datasets (Dec 2026; see the companion repo's Kaggle pipeline)
+- [x] RecipeNLG import — 2,231,142 recipes (Dec 2026)
+- [x] food.com ratings backfill — 489,698 recipes rated (Dec 2026)
 - [ ] Full ingredient normalization pipeline (quantity + unit parsing)
 - [ ] Web UI for browsing
 - [ ] Weekly meal-plan PDF generator
 - [ ] Nutrition data overlay (USDA FoodData Central?)
-- [ ] RecipeNLG gap-fill (2.2M untagged recipes)
+- [ ] BTD backfill for the 2.75M Kaggle recipes (301,281 scores cover the legacy 75K set)
 
 ---
 
